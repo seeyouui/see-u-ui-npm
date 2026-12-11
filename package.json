@@ -18,6 +18,14 @@
       "import": "./src/index.ts",
       "require": "./src/index.ts"
     },
+    "./resolver": {
+      "types": "./src/resolver.ts",
+      "import": "./src/resolver.ts",
+      "require": "./src/resolver.ts",
+      "default": "./src/resolver.ts"
+    },
+    "./theme.scss": "./src/theme.scss",
+    "./index.scss": "./src/index.scss",
     "./*": "./*"
   },
   "scripts": {
@@ -32,5 +40,12 @@
     "vite-plugin-dts": "^4.5.4",
     "vue": "3",
     "vue-tsc": "^3.1.5"
-  }
+  },
+  "sideEffects": [
+    "**/*.css",
+    "**/*.scss",
+    "./src/theme.scss",
+    "./src/index.scss",
+    "./src/variables.scss"
+  ]
 }
