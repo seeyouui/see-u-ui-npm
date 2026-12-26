@@ -1,0 +1,4 @@
+[submodule "see-u-ui"]
+	path = upstream
+	url = https://github.com/seeyouui/see-u-ui.git
+	shallow = true

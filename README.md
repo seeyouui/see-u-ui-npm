@@ -1,13 +1,13 @@
 <p align="center">
-  <a href="https://vitejs.dev" target="_blank" rel="noopener noreferrer">
-    <img width="180" src="https://raw.githubusercontent.com/GmhLovEDM/bolgImage/main/seeui.png" alt="Vite logo">
+  <a href="https://seeuui.cn/" target="_blank" rel="noopener noreferrer">
+    <img width="180" src="https://raw.githubusercontent.com/GmhLovEDM/bolgImage/main/seeui.png" alt="SeeYouUI logo">
   </a>
 </p>
 <br/>
 <p align="center">
-  <a href="https://www.npmjs.com/package/see-u-ui"><img src="https://img.shields.io/npm/v/vite.svg" alt="npm package"></a>
+  <a href="https://www.npmjs.com/package/see-u-ui"><img src="https://img.shields.io/npm/v/see-u-ui.svg" alt="npm package"></a>
   <!-- <a href="https://nodejs.org/en/about/previous-releases"><img src="https://img.shields.io/node/v/vite.svg" alt="node compatibility"></a> -->
-  <a href="https://github.com/GmhLovEDM/see-u-ui"><img src="https://img.shields.io/badge/github-seeui-s" alt="build status"></a>
+  <a href="https://github.com/seeyouui/see-u-ui"><img src="https://img.shields.io/badge/github-seeui-s" alt="build status"></a>
     <br />
   <a href="https://twitter.com/GmhLovEDM"><img src="https://img.shields.io/badge/Twitter-GmhLovEDM-blue" alt="discord chat"></a>
 </p>
@@ -18,9 +18,33 @@
 
 ## [官方文档：(https://www.seeuui.cn/)](https://seeuui.cn/)
 
+## 使用组件库
+
+应用中运行 `npm install see-u-ui`，按 [配置文档](https://seeuui.cn/config.html) 注册组件。在 `App.vue` 的全局 `<style lang="scss">` 中引入一次 `@import "see-u-ui/src/theme.scss";`。已发布的包自带源码和声明文件，使用时无需 Git。
+
+## 从源码构建
+
+使用 Git、Node.js 22 或 24 和 pnpm 10。首次构建需要访问 GitHub，GitHub 的 ZIP 不包含子模块内容。
+
+```sh
+git clone --recurse-submodules https://github.com/seeyouui/see-u-ui-npm.git
+cd see-u-ui-npm
+pnpm install --frozen-lockfile
+pnpm build
+pnpm pack
+```
+
+- `upstream/` 固定 [主库](https://github.com/seeyouui/see-u-ui) 的提交。安装或运行 `pnpm run prepare` 时从其中的 `uni_modules/see-u-ui` 生成兼容原路径的 `src/`。拉取新提交后请重新准备或构建。
+- `pnpm build` 检查类型并生成 `dist/`，校验命名导出、声明文件和全局主题。`pnpm pack` 打包前会重新构建。发布内容不依赖子模块。
+- 请在主库提交组件变更。若 `src/` 存在本地修改，生成器会停止以免覆盖。请先备份并移走该目录。开发包的版本后缀用于区别本地构建和 npm 已发布版本。
+
+### 从旧版升级
+
+拉取前请备份原 `src/`、`dist/` 的本地改动。若拉取后 `src/` 仍有未跟踪文件，请把残留目录移到仓库外。更新固定版本前也要备份 `upstream/` 中的本地改动和忽略文件，随后运行 `pnpm run prepare`。
+
 ## 特性
 
-- 🧩 100+个组件（即将），希望让你少写点代码。
+- 🧩 200+ 个组件（主库），希望让你少写点代码。
 - 🔍 支持 TypeScript，提供完整的类型定义文件。
 - 🔧 全链路开发和设计工具体系。
 - 🔨 深入每个细节的主题定制能力。

@@ -8,27 +8,19 @@ export default defineConfig({
     vue(),
     dts({
       rollupTypes: false,
+      entryRoot: "src",
       outDir: "dist",
       include: ["src/**/*.ts", "src/**/*.vue"],
     }),
   ],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "src"), 
-    },
-  },
-  css: {
-    preprocessorOptions: {
-      scss: {
-        // 自动给每个 scss 文件头部注入这一行
-        // 注意：这里我们直接用绝对路径，防止别名解析问题
-        additionalData: `@import "${path.resolve(__dirname, 'src/theme.scss').replace(/\\/g, '/')}";`
-      },
+      "@": path.resolve(__dirname, "src"),
     },
   },
   build: {
     lib: {
-      entry: path.resolve(__dirname, "src/index.ts"),
+      entry: path.resolve(__dirname, "bundle.ts"),
       name: "SeeYouUI",
       fileName: "index",
     },

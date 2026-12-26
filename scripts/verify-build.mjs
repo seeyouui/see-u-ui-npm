@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const read = (file) => readFileSync(join(root, file), "utf8");
+const files = (dir) => readdirSync(join(root, dir), { recursive: true });
+const css = read("dist/index.css");
+const esm = read("dist/index.js");
+const umd = read("dist/index.umd.cjs");
+
+// The theme must work outside component scope, including the system dark-mode rule.
+const frames = css.match(/@keyframes\s+see-skeleton-loading-shimmer\S*/g) ?? [];
+assert.equal(frames.length, 1, "Expected one global shimmer animation");
+assert.equal(frames[0], "@keyframes see-skeleton-loading-shimmer");
+assert.equal(css.match(/:root,\s*page\s*\{/g)?.length, 2, "Default and system dark roots");
+for (const selector of ["see-theme-light", "see-theme-dark", "see-skeleton-loading"]) {
+  assert.equal(css.match(new RegExp("\\." + selector + "\\s*\\{", "g"))?.length, 1, selector);
+}
+
+function same(expected, actual, label) {
+  const want = new Set(expected);
+  const got = new Set(actual);
+  for (const item of want) assert.ok(got.has(item), `Missing ${label}: ${item}`);
+  for (const item of got) assert.ok(want.has(item), `Unexpected ${label}: ${item}`);
+}
+
+const source = files("src").filter((p) => /\.(ts|vue)$/.test(p) && !p.endsWith(".d.ts"));
+const declarations = files("dist").filter((p) => p.endsWith(".d.ts"));
+same(source.map((p) => p.replace(/\.ts$/, "") + ".d.ts"), declarations, "declarations");
+
+// Follow barrel re-exports in both source and declarations. Preserve aliases and type-only names.
+function exportsOf(file, extension) {
+  const result = [];
+  const pattern = /^export\s+(type\s+)?(\*|\{[^}]*\})(?:\s+from\s+["']([^"']+)["'])?/gm;
+  for (const [, type, block, from] of read(file).matchAll(pattern)) {
+    if (block === "*") {
+      const names = exportsOf(join(dirname(file), from + extension), extension);
+      result.push(...names.filter((n) => n !== "default"));
+    } else {
+      for (const item of block.slice(1, -1).split(",")) {
+        if (item.trim()) result.push((type ? "type " : "") + item.trim().split(/\s+as\s+/).at(-1));
+      }
+    }
+  }
+  return result;
+}
+
+const names = exportsOf("src/index.ts", ".ts");
+const runtime = names.filter((name) => !name.startsWith("type "));
+same(names, exportsOf("dist/index.d.ts", ".d.ts"), "public declarations");
+same(runtime, exportsOf("dist/index.js", ".js"), "ES module exports");
+same(runtime, [...umd.matchAll(/^\s*exports\d*\.(\w+)\s*=/gm)].map((m) => m[1]), "UMD exports");
+
+const components = source.filter((p) => p.endsWith(".vue")).map((p) => read(join("src", p)));
+const componentNames = components.map((s) => s.match(/defineOptions\(\{\s*name:\s*["']([^"']+)/)?.[1]);
+same(componentNames, runtime.filter((name) => /^See[A-Z]/.test(name)), "component exports");
+const scopes = new Set(esm.match(/data-v-[\da-f]+/g));
+assert.equal(scopes.size, components.filter((s) => /<style[^>]*\bscoped\b/.test(s)).length);
+same(scopes, css.match(/data-v-[\da-f]+/g), "scoped styles");
+console.log(`Verified ${components.length} components, ${declarations.length} declarations, ${runtime.length} exports, one global theme.`);

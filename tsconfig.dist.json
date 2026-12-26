@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": [
+      "@dcloudio/types"
+    ],
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": false
+  },
+  "include": [
+    "dist/**/*.d.ts"
+  ]
+}
