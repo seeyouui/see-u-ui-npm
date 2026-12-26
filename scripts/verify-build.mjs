@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
+import * as Vue from "vue";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (file) => readFileSync(join(root, file), "utf8");
@@ -9,6 +11,34 @@ const files = (dir) => readdirSync(join(root, dir), { recursive: true });
 const css = read("dist/index.css");
 const esm = read("dist/index.js");
 const umd = read("dist/index.umd.cjs");
+
+// Mount the UMD command API with a minimal host so a native callback cannot
+// silently resolve the promise before the user acts on the H5 modal.
+let nativeCalls = 0;
+let modalProps;
+const browser = {
+  Vue: {
+    ...Vue,
+    createApp: ({ render }) => ({ mount() { modalProps = render().props; } }),
+  },
+  Promise,
+  uni: { showModal(options) { nativeCalls++; options.success({ confirm: false }); } },
+  document: { createElement: () => ({}), body: { appendChild() {} } },
+};
+runInNewContext(umd, browser, { filename: "index.umd.cjs" });
+const pending = browser.SeeYouUI.modal.confirm("Continue?");
+assert.equal(nativeCalls, 0, "H5 modal must not call uni.showModal");
+assert.equal(modalProps?.show, true, "H5 modal should be visible");
+assert.equal(await Promise.race([pending, Promise.resolve("waiting")]), "waiting");
+modalProps.onOnConfirm();
+modalProps["onUpdate:show"](false);
+assert.deepEqual({ ...(await pending) }, { confirm: true, cancel: false });
+
+for (const [format, bundle] of [["ESM", esm], ["UMD", umd]]) {
+  assert.ok(bundle.includes("see-parse__rich--h5"), `${format} missing H5 rich text`);
+  assert.ok(!bundle.includes("see-parse__rich--native"), `${format} includes native rich text`);
+}
+assert.ok(read("src/components/see-modal/index.ts").includes("uni.showModal("), "Keep the native source fallback");
 
 // The theme must work outside component scope, including the system dark-mode rule.
 const frames = css.match(/@keyframes\s+see-skeleton-loading-shimmer\S*/g) ?? [];

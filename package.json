@@ -37,6 +37,7 @@
   "devDependencies": {
     "@dcloudio/types": "^3.4.28",
     "@dcloudio/uni-app": "3.0.0-5000720260410001",
+    "@dcloudio/uni-cli-shared": "3.0.0-5000720260410001",
     "@vitejs/plugin-vue": "^6.0.2",
     "sass-embedded": "^1.93.3",
     "typescript": "^5.9.3",
