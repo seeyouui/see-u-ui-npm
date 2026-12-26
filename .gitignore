@@ -1,1 +1,6 @@
 node_modules
+/src/
+/dist/
+/.see-u-ui-src.sha256
+/.see-u-ui-stage-*/
+/*.tgz
