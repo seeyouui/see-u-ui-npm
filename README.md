@@ -25,6 +25,17 @@
 - uni-app 项目从 `see-u-ui` 导入。默认入口 `src/index.ts` 保留条件编译指令，由项目按 H5、小程序或 App 目标编译。在 `App.vue` 的全局 `<style lang="scss">` 中引入一次 `@import "see-u-ui/src/theme.scss";`。
 - `dist/index.js`（ESM）和 `dist/index.umd.cjs`（UMD）仅供 H5 使用。预构建文件依赖 Vue 3 和 uni-app H5 运行环境，部分组件需要全局 `uni` API。通过脚本标签加载 UMD 时请先提供全局 `Vue`，组件库会挂载到 `SeeYouUI`。使用预构建文件时引入一次 `see-u-ui/dist/index.css` 即可，其中已包含全局主题。
 
+### Vite 自动导入
+
+本仓库构建的开发包为 `see-u-ui/resolver` 提供 ESM、CommonJS 和类型声明。可在 Vite H5 项目的现有插件列表中添加 `Components({ resolvers: [SeeYouUIResolver()] })`。保留项目原有的 Vue 和 uni-app 条件编译插件。
+
+```ts
+import Components from "unplugin-vue-components/vite";
+import { SeeYouUIResolver } from "see-u-ui/resolver";
+```
+
+解析器使用每个 Vue 文件的默认导出。模板标签 `<see-backtop />` 对应的具名导出是 `SeeBackTop`。已发布的 `see-u-ui@1.3.3` 未包含解析器，使用该版本时请继续使用 easycom 或手动导入。
+
 ## 从源码构建
 
 使用 Git、Node.js 22 或 24 和 pnpm 10。首次构建需要访问 GitHub，GitHub 的 ZIP 不包含子模块内容。

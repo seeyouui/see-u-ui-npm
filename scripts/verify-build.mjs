@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import * as Vue from "vue";
+import { SeeYouUIResolver } from "see-u-ui/resolver";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (file) => readFileSync(join(root, file), "utf8");
@@ -83,9 +85,19 @@ same(names, exportsOf("dist/index.d.ts", ".d.ts"), "public declarations");
 same(runtime, exportsOf("dist/index.js", ".js"), "ES module exports");
 same(runtime, [...umd.matchAll(/^\s*exports\d*\.(\w+)\s*=/gm)].map((m) => m[1]), "UMD exports");
 
-const components = source.filter((p) => p.endsWith(".vue")).map((p) => read(join("src", p)));
+const componentPaths = source.filter((p) => p.endsWith(".vue"));
+const components = componentPaths.map((p) => read(join("src", p)));
 const componentNames = components.map((s) => s.match(/defineOptions\(\{\s*name:\s*["']([^"']+)/)?.[1]);
 same(componentNames, runtime.filter((name) => /^See[A-Z]/.test(name)), "component exports");
+assert.equal(read("dist/resolver.d.cts"), read("dist/resolver.d.ts"));
+const require = createRequire(import.meta.url);
+for (const resolver of [SeeYouUIResolver(), require("see-u-ui/resolver").SeeYouUIResolver()]) {
+  componentNames.forEach((name, i) => {
+    const from = "see-u-ui/src/" + componentPaths[i].replaceAll("\\", "/");
+    assert.deepEqual(resolver.resolve(name), { from }, name);
+    assert.equal(require.resolve(from), join(root, "src", componentPaths[i]));
+  });
+}
 const scopes = new Set(esm.match(/data-v-[\da-f]+/g));
 assert.equal(scopes.size, components.filter((s) => /<style[^>]*\bscoped\b/.test(s)).length);
 same(scopes, css.match(/data-v-[\da-f]+/g), "scoped styles");
