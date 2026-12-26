@@ -14,6 +14,9 @@ importers:
       '@dcloudio/uni-app':
         specifier: 3.0.0-5000720260410001
         version: 3.0.0-5000720260410001(@dcloudio/types@3.4.28)(postcss@8.5.6)(rollup@4.53.3)(vue@3.5.25(typescript@5.9.3))
+      '@dcloudio/uni-cli-shared':
+        specifier: 3.0.0-5000720260410001
+        version: 3.0.0-5000720260410001(postcss@8.5.6)(rollup@4.53.3)(vue@3.5.25(typescript@5.9.3))
       '@vitejs/plugin-vue':
         specifier: ^6.0.2
         version: 6.0.2(vite@7.2.6(sass-embedded@1.93.3)(sass@1.93.3))(vue@3.5.25(typescript@5.9.3))

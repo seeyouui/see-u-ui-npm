@@ -20,7 +20,10 @@
 
 ## 使用组件库
 
-应用中运行 `npm install see-u-ui`，按 [配置文档](https://seeuui.cn/config.html) 注册组件。在 `App.vue` 的全局 `<style lang="scss">` 中引入一次 `@import "see-u-ui/src/theme.scss";`。已发布的包自带源码和声明文件，使用时无需 Git。
+应用中运行 `npm install see-u-ui`，按 [配置文档](https://seeuui.cn/config.html) 注册组件。已发布的包自带源码和声明文件，使用时无需 Git。
+
+- uni-app 项目从 `see-u-ui` 导入。默认入口 `src/index.ts` 保留条件编译指令，由项目按 H5、小程序或 App 目标编译。在 `App.vue` 的全局 `<style lang="scss">` 中引入一次 `@import "see-u-ui/src/theme.scss";`。
+- `dist/index.js`（ESM）和 `dist/index.umd.cjs`（UMD）仅供 H5 使用。预构建文件依赖 Vue 3 和 uni-app H5 运行环境，部分组件需要全局 `uni` API。通过脚本标签加载 UMD 时请先提供全局 `Vue`，组件库会挂载到 `SeeYouUI`。使用预构建文件时引入一次 `see-u-ui/dist/index.css` 即可，其中已包含全局主题。
 
 ## 从源码构建
 
@@ -35,7 +38,7 @@ pnpm pack
 ```
 
 - `upstream/` 固定 [主库](https://github.com/seeyouui/see-u-ui) 的提交。安装或运行 `pnpm run prepare` 时从其中的 `uni_modules/see-u-ui` 生成兼容原路径的 `src/`。拉取新提交后请重新准备或构建。
-- `pnpm build` 检查类型并生成 `dist/`，校验命名导出、声明文件和全局主题。`pnpm pack` 打包前会重新构建。发布内容不依赖子模块。
+- `pnpm build` 检查类型并生成 `dist/`，校验 H5 条件编译、命名导出、声明文件和全局主题。`pnpm pack` 打包前会重新构建。发布内容不依赖子模块。
 - 请在主库提交组件变更。若 `src/` 存在本地修改，生成器会停止以免覆盖。请先备份并移走该目录。开发包的版本后缀用于区别本地构建和 npm 已发布版本。
 
 ### 从旧版升级
