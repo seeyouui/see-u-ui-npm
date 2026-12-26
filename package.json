@@ -19,18 +19,37 @@
       "require": "./src/index.ts"
     },
     "./resolver": {
-      "types": "./src/resolver.ts",
-      "import": "./src/resolver.ts",
-      "require": "./src/resolver.ts",
-      "default": "./src/resolver.ts"
+      "import": {
+        "types": "./dist/resolver.d.ts",
+        "default": "./dist/resolver.js"
+      },
+      "require": {
+        "types": "./dist/resolver.d.cts",
+        "default": "./dist/resolver.cjs"
+      },
+      "default": "./dist/resolver.js"
     },
     "./theme.scss": "./src/theme.scss",
     "./index.scss": "./src/index.scss",
+    "./src/components/*.vue": {
+      "types": "./dist/components/*.vue.d.ts",
+      "default": "./src/components/*.vue"
+    },
     "./*": "./*"
+  },
+  "typesVersions": {
+    "*": {
+      "resolver": [
+        "dist/resolver.d.ts"
+      ],
+      "src/components/*.vue": [
+        "dist/components/*.vue.d.ts"
+      ]
+    }
   },
   "scripts": {
     "prepare": "node scripts/prepare.mjs",
-    "build": "npm run prepare && vue-tsc --noEmit && vite build && npm run check:dist",
+    "build": "npm run prepare && vue-tsc --noEmit && vite build && node scripts/build-resolver.mjs && npm run check:dist",
     "prepack": "npm run build",
     "check:dist": "tsc -p tsconfig.dist.json && node scripts/verify-build.mjs"
   },
