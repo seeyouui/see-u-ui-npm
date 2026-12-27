@@ -36,6 +36,26 @@ modalProps.onOnConfirm();
 modalProps["onUpdate:show"](false);
 assert.deepEqual({ ...(await pending) }, { confirm: true, cancel: false });
 
+// Exercise the published H5 bundle, including per-app overrides and lazy demo boundaries.
+const { createI18n } = browser.SeeYouUI;
+const english = createI18n({ locale: "en", messages: { en: { confirm: "Continue" } } });
+const defaults = createI18n({ locale: "zh-CN" });
+const keys = Object.keys(defaults.getMessages()).sort();
+assert.deepEqual(Object.keys(english.getMessages()).sort(), keys);
+assert.equal(english.t("confirm"), "Continue");
+assert.equal(defaults.t("confirm"), "确定");
+assert.equal(defaults.t("billCard.overdue", { count: 3 }), "已逾期 3 天");
+assert.equal(english.t("billCard.overdue", { count: 3 }), "3 day(s) overdue");
+defaults.setLocale("en");
+assert.equal(defaults.t("confirm"), "OK");
+assert.equal(defaults.t("calendar.week.sunday"), "Su");
+defaults.setLocale("fr");
+assert.equal(defaults.t("approvalCard.approve"), "同意");
+assert.equal(english.t("button.demo.type"), "button.demo.type");
+for (const file of ["locale/defineMessages.ts", "locale/builtins.ts", "utils/shared/define-meta.mjs", "utils/shared/define-meta.d.mts"]) {
+  assert.ok(read("src/" + file).length, file);
+}
+
 for (const [format, bundle] of [["ESM", esm], ["UMD", umd]]) {
   assert.ok(bundle.includes("see-parse__rich--h5"), `${format} missing H5 rich text`);
   assert.ok(!bundle.includes("see-parse__rich--native"), `${format} includes native rich text`);
@@ -101,4 +121,4 @@ for (const resolver of [SeeYouUIResolver(), require("see-u-ui/resolver").SeeYouU
 const scopes = new Set(esm.match(/data-v-[\da-f]+/g));
 assert.equal(scopes.size, components.filter((s) => /<style[^>]*\bscoped\b/.test(s)).length);
 same(scopes, css.match(/data-v-[\da-f]+/g), "scoped styles");
-console.log(`Verified ${components.length} components, ${declarations.length} declarations, ${runtime.length} exports, one global theme.`);
+console.log(`Verified ${components.length} components, ${declarations.length} declarations, ${runtime.length} exports, ${keys.length} bilingual keys, one global theme.`);
