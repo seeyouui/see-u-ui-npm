@@ -11,6 +11,7 @@
     "skipLibCheck": false
   },
   "include": [
-    "dist/**/*.d.ts"
+    "dist/**/*.d.ts",
+    "scripts/check-upload.ts"
   ]
 }
