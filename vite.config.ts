@@ -20,24 +20,27 @@ export default defineConfig({
     h5,
     vue(),
     dts({
-      rollupTypes: false,
+      processor: "vue",
       entryRoot: "src",
-      outDir: "dist",
+      outDirs: "dist",
       include: ["src/**/*.ts", "src/**/*.vue"],
+      afterDiagnostic(diagnostics) {
+        if (diagnostics.length) throw new Error("Declaration generation reported type errors.");
+      },
     }),
   ],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "src"),
+      "@": path.resolve(import.meta.dirname, "src"),
     },
   },
   build: {
     lib: {
-      entry: path.resolve(__dirname, "bundle.ts"),
+      entry: path.resolve(import.meta.dirname, "bundle.ts"),
       name: "SeeYouUI",
       fileName: "index",
     },
-    rollupOptions: {
+    rolldownOptions: {
       external: ["vue", "@dcloudio/uni-app", "@dcloudio/uni-runtime"],
 
       output: {

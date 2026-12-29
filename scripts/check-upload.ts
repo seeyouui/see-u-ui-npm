@@ -1,4 +1,4 @@
-// Type-check the public package entry with both the CLI and build compilers.
+// Check the public package entry with the build, native and legacy CLI compilers.
 import type { SeeUpload, UploadFileItem } from "see-u-ui";
 
 type Upload = InstanceType<typeof SeeUpload>;

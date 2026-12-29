@@ -7,7 +7,7 @@ await build({
   build: {
     emptyOutDir: false,
     lib: { entry: "src/resolver.ts", formats: ["es", "cjs"], fileName: "resolver" },
-    rollupOptions: { output: { exports: "named" } },
+    rolldownOptions: { output: { exports: "named" } },
   },
 });
 copyFileSync("dist/resolver.d.ts", "dist/resolver.d.cts");
