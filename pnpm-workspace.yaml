@@ -1,0 +1,28 @@
+packages:
+  - .
+
+allowBuilds:
+  '@parcel/watcher': false
+  core-js-pure: false
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - adm-zip@0.7.2
+
+overrides:
+  # Match uni-app's transitive H5 tools to the Vue and Vite versions used here.
+  '@vue/server-renderer@3.4.21': 3.5.48
+  '@vitejs/plugin-basic-ssl@1.2.0': 2.3.0
+
+  # Apply fixes only to the affected transitive pins in the uni-app toolchain.
+  '@babel/core@7.25.2': 7.29.21
+  # The bundled vue-i18n runtime imports handleFlatJson and getLocaleChain from 9.1.
+  '@intlify/core-base@9.1.9': 9.1.11
+  '@intlify/shared@9.1.9': 9.1.10
+  '@intlify/vue-devtools@9.1.9': 9.1.10
+  '@intlify/message-resolver@9.1.10': 9.1.11
+  'adm-zip@0.5.16': 0.7.2
+  'esbuild@0.20.2': 0.28.2
+  'postcss@8.5.6': 8.5.35
+  'postcss-selector-parser@6.1.2': 6.1.6
+  'source-map-js@1.2.1': 1.2.4

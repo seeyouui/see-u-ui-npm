@@ -38,7 +38,7 @@ import { SeeYouUIResolver } from "see-u-ui/resolver";
 
 ## 从源码构建
 
-使用 Git、Node.js 22 或 24 和 pnpm 10。首次构建需要访问 GitHub，GitHub 的 ZIP 不包含子模块内容。
+使用 Git、Node.js 22.12 或更高版本和 pnpm 12.31.0。首次构建需要访问 GitHub，GitHub 的 ZIP 不包含子模块内容。
 
 ```sh
 git clone --recurse-submodules https://github.com/seeyouui/see-u-ui-npm.git
@@ -52,7 +52,9 @@ pnpm pack
 - `pnpm build` 检查类型并生成 `dist/`，校验 H5 条件编译、命名导出、声明文件和全局主题。`pnpm pack` 打包前会重新构建。发布内容不依赖子模块。
 - 请在主库提交组件变更。若 `src/` 存在本地修改，生成器会停止以免覆盖。请先备份并移走该目录。开发包的版本后缀用于区别本地构建和 npm 已发布版本。
 
-`pnpm run check:dist` 用 TypeScript 5.9.3 和 CLI 使用的 5.4.5 分别检查生成的声明，两个版本都启用 `strict` 并设置 `skipLibCheck: false`。消费端用例从包入口导入上传组件，校验 `preview` 插槽、`getFileList()` 和可选的 H5 原始文件类型。
+`pnpm run check:dist` 分别使用 TypeScript 6.0.3、7.1.2 和旧版 CLI 的 5.4.5 检查生成的声明，均启用 `strict` 并设置 `skipLibCheck: false`。Vue 源码检查和声明生成仍需要 TypeScript 6 的 JavaScript 编译器接口，另两个版本只用于验证消费端兼容性。用例从包入口导入上传组件，校验 `preview` 插槽、`getFileList()` 和可选的 H5 原始文件类型。
+
+uni-app 使用 Vue 3 正式版构建号，`@dcloudio/types` 跟随其指定版本。Vite 8 的 `sass-embedded` 对等依赖要求 1.x。更新 Vue 或 Vite 时，请同步核对 `pnpm-workspace.yaml` 中的 H5 依赖和 `pnpm peers check` 结果。
 
 此命令还会核对组件源码和声明路径、ESM 与 UMD 的导出、解析器路径和全局主题，并在 H5 包中检查内置语言的键、模板插值、回退语言和不同实例的自定义翻译。页面演示文案由 CLI 按路由加载。
 

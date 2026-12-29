@@ -5,14 +5,14 @@
     "outDir": "dist/",
     "allowJs": true,
     "skipLibCheck": true,
-    "types": ["@dcloudio/types"],
+    "types": ["@dcloudio/types", "vite/client"],
     "target": "ESNext",
     "module": "ESNext",
     "lib": ["ESNext", "DOM"],
-    "moduleResolution": "node",
-    "baseUrl": ".",
+    "moduleResolution": "Bundler",
+    "rootDir": "src",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"]
     }
   },
   // 只包含 src
